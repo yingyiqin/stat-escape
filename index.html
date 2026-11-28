@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>统计密室：疫线 72 小时 · 医学统计学闯关</title>
+<meta name="description" content="医学统计学基础篇剧情向知识闯关游戏：观察性研究、统计描述、参数估计、t 检验、方差分析、卡方检验、非参数检验、相关与回归。">
+<meta name="theme-color" content="#0a0d10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0d10'/%3E%3Cpath d='M14 44 L26 30 L36 38 L50 18' stroke='%23e0a83c' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='18' r='5' fill='%23b8402c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ 标题 ============ -->
+  <section class="screen active" id="screen-title">
+    <div class="bg-layer" id="title-bg"></div>
+    <div class="title-scrim"></div>
+    <div class="title-inner">
+      <div class="case-no">疾控中心 · 应急档案 · 编号 YQ-0917</div>
+      <h1 class="game-title"><span class="l1">统计密室</span><span class="l2">疫线 72 小时</span></h1>
+      <p class="game-sub">医学统计学 · 剧情闯关 · 三种模式 · 三个结局</p>
+      <div class="menu">
+        <button class="menu-btn" data-mode="full"><b>① 完整行动</b><em>10 幕 · 8 个决策点 · 45～60 分钟</em></button>
+        <button class="menu-btn" data-mode="chapter"><b>② 章节行动</b><em>任选关卡进入 · 前情提要补齐事实</em></button>
+        <button class="menu-btn" data-mode="drill"><b>③ 专项演练</b><em>任选 1～N 关 · 只出知识点报告</em></button>
+      </div>
+      <div class="title-foot">
+        <button id="btn-resume" class="ghost-btn hidden">继续上次进度</button>
+        <button class="ghost-btn" id="btn-help">玩法说明</button>
+        <span class="ver">v3.1 · 数据只存本机</span>
+      </div>
+    </div>
+    <div class="credit">作者：Qin YY　·　单位：DoHS NMU</div>
+  </section>
+
+  <!-- ============ 角色创建 ============ -->
+  <section class="screen" id="screen-role">
+    <div class="role-card">
+      <div class="role-head">
+        <span class="tag-mono">应急队人员登记</span>
+        <span class="role-hint">只影响称呼与立绘，不影响任何判定</span>
+      </div>
+      <label class="field">
+        <span>你的称呼（写在报告封面上）</span>
+        <input id="input-nick" type="text" maxlength="12" placeholder="例如：小林" autocomplete="off">
+      </label>
+      <div class="field">
+        <span>形象</span>
+        <div class="gender-row" id="gender-row">
+          <button class="gender-card active" data-gender="m"><span class="g-avatar" data-avatar="player_m"></span><b>男</b></button>
+          <button class="gender-card" data-gender="f"><span class="g-avatar" data-avatar="player_f"></span><b>女</b></button>
+        </div>
+      </div>
+      <div class="role-foot">
+        <button class="ghost-btn" data-back="title">返回</button>
+        <button class="primary-btn" id="btn-role-ok">进入现场</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 关卡地图 ============ -->
+  <section class="screen" id="screen-map">
+    <div class="map-inner">
+      <div class="map-head">
+        <div>
+          <div class="tag-mono" id="map-kicker">章节行动</div>
+          <h2 id="map-title">疫情时间轴</h2>
+        </div>
+        <button class="ghost-btn" data-back="title">返回主菜单</button>
+      </div>
+      <div class="timeline" id="timeline"></div>
+      <div class="map-foot">
+        <p class="map-note" id="map-note">未玩的关卡按标准答案处理，不会向结局注入错误旗标。</p>
+        <button class="primary-btn" id="btn-map-start">开始</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 游戏（含论证会） ============ -->
+  <section class="screen" id="screen-game">
+    <div class="vn-stage" id="vn-stage">
+      <div class="bg-layer" id="bg-layer"></div>
+      <div class="bg-shade" id="bg-shade"></div>
+      <div class="cast" id="cast"></div>
+
+      <header class="hud">
+        <div class="hud-l">
+          <span class="hud-case">YQ-0917</span>
+          <span class="hud-level" id="hud-level">序章</span>
+          <span class="hud-chip hidden" id="hud-review">复核</span>
+        </div>
+        <div class="hud-c"><div class="dots" id="hud-dots"></div></div>
+        <div class="hud-r">
+          <span class="hud-clock" id="hud-clock">00:00</span>
+          <button class="hud-btn" id="btn-history">回顾</button>
+          <button class="hud-btn" id="btn-save-quit">存档退出</button>
+        </div>
+      </header>
+
+      <div class="dialog-wrap" id="dialog-wrap">
+        <div class="name-plate hidden" id="name-plate"></div>
+        <div class="dialog" id="dialog">
+          <div class="dialog-text" id="dialog-text"></div>
+          <div class="dialog-foot">
+            <span class="dialog-tip">点击任意处继续</span>
+            <span class="next-hint" id="next-hint">▼</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="qpanel" id="qpanel"></div>
+      <div class="doc-layer" id="doc-layer"></div>
+      <div class="history-panel" id="history-panel"></div>
+      <div class="branch-tag hidden" id="branch-tag">错误支线 · 世界按你的方法继续运转</div>
+      <div class="stage-fx"></div>
+      <div class="motes" id="motes"></div>
+      <div class="flash-layer" id="flash-layer"></div>
+      <div class="level-card" id="level-card"></div>
+    </div>
+  </section>
+
+  <!-- ============ 结局 ============ -->
+  <section class="screen" id="screen-ending">
+    <div class="bg-layer" id="ending-bg"></div>
+    <div class="ending-inner" id="ending-inner"></div>
+  </section>
+
+  <!-- ============ 成绩单 ============ -->
+  <section class="screen" id="screen-report">
+    <div class="report-inner">
+      <div class="report-bar">
+        <button class="ghost-btn" id="btn-report-back">返回</button>
+        <div class="spacer"></div>
+        <button class="ghost-btn" id="btn-print">打印 / PDF</button>
+        <button class="primary-btn" id="btn-png">下载成绩单 PNG</button>
+      </div>
+      <div class="report-card" id="report-card"></div>
+    </div>
+  </section>
+
+  <!-- ============ 说明 ============ -->
+  <section class="screen" id="screen-help">
+    <div class="role-card wide">
+      <div class="role-head">
+        <span class="tag-mono">玩法说明</span>
+        <button class="ghost-btn" data-back="title">关闭</button>
+      </div>
+      <div class="help-body">
+        <h3>三种模式</h3>
+        <p><b>完整行动</b>从头玩到尾，旗标全程生效，走到三结局之一。<b>章节行动</b>从任意关卡进入，系统先播一张"档案速览"，把前几关按标准答案产生的关键结论补齐。<b>专项演练</b>只做题、不写旗标，出知识点报告。</p>
+        <h3>关键决策</h3>
+        <p>带 <span class="stamp-inline">关键决策</span> 印章的题目是方法选择点。选错不会重来，而是<b>沿错误方法走完整条支线</b>——你会看到小周按你的方法跑出的"像真的"的结果，以及它在后面几天造成的后果。旗标一旦写入，随存档走。</p>
+        <h3>复核</h3>
+        <p>终幕的专家论证会就每个中度/重度旗标追一道复核题。答对视为当场纠正，结局扣分减半；答错维持原判。轻度旗标不质询，只在结局回放里列出。</p>
+        <h3>计分</h3>
+        <p>每题首次答对得满分；看过解析后答对得一半；再错不得分（剧情继续，保证能通关）。关卡得分归一到 100，按知识点权重加权为总分。</p>
+        <h3>操作</h3>
+        <p>点击屏幕任意位置推进对话；按 <b>空格 / 回车</b> 也可以；数字键 <b>1～4</b> 选择选项；右下角「回顾」可翻看已读过的台词。</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="scenes/meta.js"></script>
+<script src="scenes/L0.js"></script>
+<script src="scenes/L1.js"></script>
+<script src="scenes/L2.js"></script>
+<script src="scenes/L3.js"></script>
+<script src="scenes/L4.js"></script>
+<script src="scenes/L5.js"></script>
+<script src="scenes/L6.js"></script>
+<script src="scenes/L7.js"></script>
+<script src="scenes/L8.js"></script>
+<script src="scenes/L9.js"></script>
+<script src="scenes/review.js"></script>
+<script src="scenes/endings.js"></script>
+<script src="js/art.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/flags.js"></script>
+<script src="js/report.js"></script>
+<script src="js/score.js"></script>
+<script src="js/ending.js"></script>
+<script src="js/certificate.js"></script>
+<script src="js/engine.js"></script>
+</body>
+</html>
